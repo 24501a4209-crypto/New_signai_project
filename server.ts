@@ -593,6 +593,30 @@ async function startServer() {
     });
   });
 
+  // Serve MediaPipe Holistic WASM/TFLite/data assets directly from disk (bypassing Vite's
+  // watch:null public-dir cache) with node_modules/@mediapipe/holistic as fallback.
+  const mediapipePublicDir = path.resolve(__dirname, 'public', 'mediapipe', 'holistic');
+  const mediapipeModuleDir = path.resolve(__dirname, 'node_modules', '@mediapipe', 'holistic');
+  const mediapipeStaticOpts = {
+    fallthrough: true,
+    setHeaders: (res: express.Response, filePath: string) => {
+      if (filePath.endsWith('.wasm')) {
+        res.setHeader('Content-Type', 'application/wasm');
+      } else if (
+        filePath.endsWith('.data') ||
+        filePath.endsWith('.tflite') ||
+        filePath.endsWith('.binarypb')
+      ) {
+        res.setHeader('Content-Type', 'application/octet-stream');
+      }
+    },
+  };
+  app.use('/mediapipe/holistic', express.static(mediapipePublicDir, mediapipeStaticOpts));
+  app.use('/mediapipe/holistic', express.static(mediapipeModuleDir, mediapipeStaticOpts));
+  app.use('/mediapipe', (_req, res) => {
+    res.status(404).json({ error: 'MediaPipe asset not found' });
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
