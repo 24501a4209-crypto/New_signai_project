@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: signcare-ai-inference
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: standard
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 5020
+      - key: WEIGHTS_PATH
+        value: sign_recognizer_best.pth
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: SMOOTH_WINDOW
+        value: "10"
+      - key: CONF_THRESHOLD
+        value: "0.60"
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b

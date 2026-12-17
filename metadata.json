@@ -1,0 +1,6 @@
+{
+  "name": "SignCare AI",
+  "description": "AI-powered two-way clinical sign language and speech communication bridge connecting patients with hearing or speech disabilities and healthcare professionals.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

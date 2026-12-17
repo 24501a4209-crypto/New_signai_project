@@ -1,0 +1,31 @@
+services:
+  inference:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "5020:5020"
+    environment:
+      - PORT=5020
+      - WEIGHTS_PATH=sign_recognizer_best.pth
+      - CORS_ORIGINS=*
+      - SMOOTH_WINDOW=10
+      - CONF_THRESHOLD=0.60
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - GROQ_MODEL=${GROQ_MODEL:-openai/gpt-oss-20b}
+    volumes:
+      - ./backend/sign_recognizer_best.pth:/app/sign_recognizer_best.pth:ro
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - INFERENCE_BACKEND_URL=http://inference:5020
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+    depends_on:
+      - inference

@@ -1,0 +1,9 @@
+opencv-python
+numpy
+torch
+mediapipe
+ffmpeg-python
+groq
+Flask
+Flask-Cors
+werkzeug
